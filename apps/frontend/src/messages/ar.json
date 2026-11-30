@@ -1,0 +1,125 @@
+{
+  "common": {
+    "app_name": "المدرسة الذكية",
+    "app_description": "نظام إدارة المدرسة",
+    "loading": "جارٍ التحميل…",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "close": "إغلاق"
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب.",
+    "invalid_email": "أدخل بريدًا إلكترونيًا صالحًا.",
+    "password_min": "استخدم 8 أحرف على الأقل.",
+    "passwords_mismatch": "كلمتا المرور غير متطابقتين."
+  },
+  "errors": {
+    "generic": "حدث خطأ ما. حاول مرة أخرى.",
+    "network": "تعذر الاتصال بالخادم.",
+    "retry": "إعادة المحاولة",
+    "forbidden_title": "الوصول مرفوض",
+    "back_home": "العودة إلى لوحة التحكم"
+  },
+  "auth": {
+    "login_title": "تسجيل الدخول",
+    "login_description": "استخدم حساب المدرسة للمتابعة.",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "forgot_password_link": "نسيت كلمة المرور؟",
+    "sign_in": "دخول",
+    "invalid_credentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "change_password": "تغيير كلمة المرور",
+    "new_password": "كلمة المرور الجديدة",
+    "confirm_password": "تأكيد كلمة المرور",
+    "current_password": "كلمة المرور الحالية"
+  },
+  "dataTable": {
+    "search": "بحث…",
+    "export_csv": "تصدير CSV",
+    "columns": "الأعمدة",
+    "showing": "عرض {from}–{to} من {total}",
+    "rows_per_page": "صفوف لكل صفحة",
+    "page_of": "صفحة {page} من {pages}",
+    "previous_page": "الصفحة السابقة",
+    "next_page": "الصفحة التالية",
+    "empty": "لا توجد سجلات بعد"
+  },
+  "shell": {
+    "theme": "المظهر",
+    "theme_light": "فاتح",
+    "theme_dark": "داكن",
+    "theme_system": "النظام",
+    "language": "اللغة",
+    "change_password": "تغيير كلمة المرور",
+    "logout": "تسجيل الخروج",
+    "academic_year": "العام الدراسي",
+    "current": "الحالي",
+    "skip_to_content": "انتقل إلى المحتوى"
+  },
+  "nav": {
+    "coming_soon_short": "قريبًا",
+    "filter_menu": "ابحث في القائمة…",
+    "groups": {
+      "front_office": "المكتب الأمامي",
+      "student_information": "معلومات الطلاب",
+      "fees_collection": "تحصيل الرسوم",
+      "attendance": "الحضور",
+      "examinations": "الامتحانات",
+      "academics": "الأكاديميات",
+      "human_resource": "الموارد البشرية",
+      "communicate": "التواصل",
+      "library": "المكتبة",
+      "transport": "النقل",
+      "hostel": "السكن",
+      "reports": "التقارير",
+      "system_settings": "إعدادات النظام"
+    },
+    "items": {
+      "dashboard": "لوحة التحكم",
+      "general_settings": "الإعدادات العامة",
+      "academic_years": "الأعوام الدراسية",
+      "roles_permissions": "الأدوار والصلاحيات",
+      "users": "المستخدمون",
+      "audit_logs": "سجل التدقيق"
+    }
+  },
+  "placeholder": {
+    "title": "قريبًا",
+    "back": "العودة إلى لوحة التحكم"
+  },
+  "dashboard": {
+    "welcome": "مرحبًا، {name}"
+  },
+  "portal": {
+    "welcome": "أهلًا، {name}",
+    "select_child": "اختر الطفل",
+    "nav": {
+      "dashboard": "لوحة التحكم",
+      "fees": "الرسوم",
+      "attendance": "الحضور"
+    }
+  },
+  "settings": {
+    "title": "الإعدادات العامة",
+    "save": "حفظ الإعدادات"
+  },
+  "roles": {
+    "title": "الأدوار والصلاحيات",
+    "action_view": "عرض",
+    "action_add": "إضافة",
+    "action_edit": "تعديل",
+    "action_delete": "حذف"
+  },
+  "users": {
+    "title": "المستخدمون"
+  },
+  "academicYears": {
+    "title": "الأعوام الدراسية"
+  },
+  "auditLogs": {
+    "title": "سجل التدقيق"
+  }
+}

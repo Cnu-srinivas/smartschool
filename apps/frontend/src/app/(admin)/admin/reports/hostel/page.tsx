@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { HostelReportsPage } from "@/features/hostel/components/hostel-reports-page";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("hostel");
+  return { title: t("reports.title") };
+}
+
+export default function Page() {
+  return <HostelReportsPage />;
+}

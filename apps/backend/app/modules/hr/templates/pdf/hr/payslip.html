@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Payslip {{ slip.employee_id }} {{ period }}{% endblock %}
+{% block styles %}
+  h1 { font-size: 16pt; margin: 0; }
+  .muted { color: #555; font-size: 9pt; }
+  .head { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .grid { width: 100%; margin-top: 10px; }
+  .grid td { border: none; padding: 2px 4px; }
+  .cols { display: flex; gap: 12px; margin-top: 12px; }
+  .cols > div { flex: 1; }
+  .total td { font-weight: bold; }
+  .net { margin-top: 14px; font-size: 13pt; font-weight: bold; text-align: end; }
+{% endblock %}
+{% block content %}
+{% include "system_config/print_header.html" %}
+<div class="head">
+  <div>
+    {% if not (print_template is defined and print_template and print_template.has_header) %}
+    <h1>{{ school.name }}</h1>
+    <div class="muted">{{ school.address or "" }}{% if school.phone %} · {{ school.phone }}{% endif %}</div>
+    {% endif %}
+  </div>
+  <div class="right">
+    <strong>Payslip</strong><br />
+    {{ period }}<br />
+    <span class="muted">#{{ slip.id }} · {{ slip.status }}</span>
+  </div>
+</div>
+<table class="grid">
+  <tr><td>Staff</td><td><strong>{{ slip.staff_name }}</strong> ({{ slip.employee_id }})</td>
+      <td>Department</td><td>{{ slip.department_name or "-" }}</td></tr>
+  <tr><td>Designation</td><td>{{ slip.designation_name or "-" }}</td>
+      <td>Working days</td><td>{{ slip.working_days }} (unpaid leave: {{ slip.lwp_days }})</td></tr>
+  {% if slip.paid_on %}
+  <tr><td>Paid on</td><td>{{ slip.paid_on }}</td><td>Method</td><td>{{ slip.payment_method }}{% if slip.payment_reference %} · {{ slip.payment_reference }}{% endif %}</td></tr>
+  {% endif %}
+</table>
+<div class="cols">
+  <div>
+    <table>
+      <thead><tr><th>Earnings</th><th class="right">{{ school.currency }}</th></tr></thead>
+      <tbody>
+        <tr><td>Basic salary</td><td class="right">{{ slip.basic }}</td></tr>
+        {% for line in earnings %}
+        <tr><td>{{ line.name }}{% if line.calc_type.value == "percent_of_basic" %} ({{ line.rate }}%){% endif %}</td><td class="right">{{ line.amount }}</td></tr>
+        {% endfor %}
+        <tr class="total"><td>Gross</td><td class="right">{{ slip.gross }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Deductions</th><th class="right">{{ school.currency }}</th></tr></thead>
+      <tbody>
+        {% for line in deductions %}
+        <tr><td>{{ line.name }}{% if line.calc_type.value == "percent_of_basic" %} ({{ line.rate }}%){% endif %}</td><td class="right">{{ line.amount }}</td></tr>
+        {% endfor %}
+        <tr><td>Leave without pay ({{ slip.lwp_days }} day(s))</td><td class="right">{{ slip.lwp_deduction }}</td></tr>
+        <tr><td>Tax ({{ slip.tax_percent }}%)</td><td class="right">{{ slip.tax }}</td></tr>
+        <tr class="total"><td>Total deductions</td><td class="right">{{ slip.total_deductions }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="net">Net pay: {{ school.currency }} {{ slip.net }}</div>
+<p class="muted">Computed by the server from the salary structure, approved unpaid leave and the configured tax rate.</p>
+{% include "system_config/print_footer.html" %}
+{% endblock %}

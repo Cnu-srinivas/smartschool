@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { HeadsPage } from "@/features/finance/components/ledger-pages";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("finance");
+  return { title: t("income_heads.title") };
+}
+
+export default function Page() {
+  return <HeadsPage kind="income" />;
+}

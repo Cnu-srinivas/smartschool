@@ -1,0 +1,71 @@
+[project]
+name = "smartschool-migration"
+version = "0.1.0"
+description = "Legacy Smart School (MySQL) -> Smart School rewrite (PostgreSQL) data migration"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # The backend is a *virtual* project (tool.uv.package = false): uv installs its
+    # dependencies (SQLAlchemy, asyncpg, pydantic-settings, pwdlib[argon2], ...) but not the
+    # project itself. ``smartschool_migration.backend`` puts apps/backend on sys.path so the
+    # backend's models, hashing and seeds are reused rather than duplicated.
+    "smartschool-backend",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "pymysql>=1.1",
+    "cryptography>=43",
+    "typer>=0.12",
+    "rich>=13.9",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+]
+
+[project.scripts]
+migrate = "smartschool_migration.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.8",
+]
+
+[tool.uv.sources]
+smartschool-backend = { path = "../backend" }
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smartschool_migration"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "ASYNC", "C4", "SIM", "RUF", "N", "PT", "T20"]
+ignore = [
+    "B008",   # typer.Option() in defaults is the idiom
+    "RUF012",
+    "S608",   # SQL is built from a fixed whitelist of legacy table names, never user input
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311", "PT011", "PT018", "ASYNC240"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["smartschool_migration", "tests"]
+known-third-party = ["app"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"

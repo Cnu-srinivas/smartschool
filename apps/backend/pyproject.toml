@@ -1,0 +1,111 @@
+[project]
+name = "smartschool-backend"
+version = "0.1.0"
+description = "Smart School ERP rewrite - FastAPI backend"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "email-validator>=2.2",
+    "pyjwt>=2.10",
+    "pwdlib[argon2,bcrypt]>=0.2.1",
+    "python-multipart>=0.0.18",
+    "redis>=5.2",
+    "arq>=0.26",
+    "aiosmtplib>=3.0",
+    "jinja2>=3.1",
+    "weasyprint>=63",
+    "httpx>=0.28",
+    "structlog>=24.4",
+    "filetype>=1.2",
+    "boto3>=1.35",
+    "stripe>=11.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "fakeredis>=2.26",
+    "asgi-lifespan>=2.1",
+    "boto3-stubs[s3]>=1.35",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["."]
+include = ["app/**/*.py", "tests/**/*.py", "alembic/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "ASYNC", "C4", "SIM", "RUF", "N", "PT", "T20"]
+ignore = [
+    "B008",   # FastAPI Depends()/Query() in defaults is the idiom
+    "RUF012", # SQLAlchemy/pydantic class attributes
+    "S105",   # false positives on token-ish names ("token_type": "bearer")
+    "S106",
+    "N818",   # spec-mandated exception names (NotFound, Conflict, ...)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "S311", "PT011"]
+"alembic/**" = ["E501", "I001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.File", "fastapi.Form", "fastapi.Cookie", "fastapi.Body"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+no_implicit_optional = true
+ignore_missing_imports = false
+files = ["app"]
+
+[[tool.mypy.overrides]]
+module = "app.core.*"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["weasyprint.*", "arq.*", "filetype.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:passlib.*",
+]
+
+[tool.coverage.run]
+source = ["app"]
+concurrency = ["greenlet", "thread"]
+omit = ["app/seeds/__main__.py"]

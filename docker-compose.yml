@@ -1,0 +1,118 @@
+# Smart School rewrite - full local stack.
+#
+#   docker compose up -d --build          # everything
+#   docker compose up -d postgres redis mailpit   # just the infrastructure for local dev
+#
+# Ports (host -> container):
+#   postgres  55439 -> 5432   (user smartschool / POSTGRES_PASSWORD, db smartschool)
+#   redis     56379 -> 6379
+#   mailpit    8025 -> 8025 (web UI)   1025 -> 1025 (SMTP)
+#   backend    8000 -> 8000   API at http://localhost:8000/api/v1, docs at /api/docs
+#   frontend   3000 -> 3000   http://localhost:3000
+#
+# The backend and worker read apps/backend/.env and override the hostnames below so they talk to
+# the compose services. `migrate` runs `alembic upgrade head` + seeds before the API starts.
+# If you already run Postgres/Redis on these host ports, change POSTGRES_PORT/REDIS_PORT.
+
+name: smartschool
+
+x-backend: &backend
+  build:
+    context: ./apps/backend
+  image: smartschool-backend:latest
+  env_file: ./apps/backend/.env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://smartschool:${POSTGRES_PASSWORD:-smartschool_dev}@postgres:5432/smartschool
+    REDIS_URL: redis://redis:6379/0
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+    STORAGE_LOCAL_ROOT: /app/storage/uploads
+    APP_BASE_URL: http://localhost:8000
+    FRONTEND_URL: http://localhost:3000
+    CORS_ORIGINS: http://localhost:3000
+    LOG_FORMAT: json
+  volumes:
+    - uploads:/app/storage/uploads
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: smartschool
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartschool_dev}
+      POSTGRES_DB: smartschool
+    ports:
+      - "${POSTGRES_PORT:-55439}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartschool -d smartschool"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-56379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  migrate:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seeds"]
+    restart: "no"
+
+  backend:
+    <<: *backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["arq", "app.workers.worker.WorkerSettings"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

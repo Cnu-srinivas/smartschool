@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+coverage
+public/mockServiceWorker.js
+package-lock.json
+test-results
+playwright-report
+src/config/resources.ts

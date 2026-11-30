@@ -1,0 +1,8 @@
+{{ staff_name }} ({{ employee_id }}) applied for {{ leave_type }} leave.
+
+From: {{ start_date }}
+To: {{ end_date }}
+Working days: {{ days }}
+{% if reason %}Reason: {{ reason }}
+{% endif %}
+Review it in Human Resource > Approve Leave Requests.

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ school.name }} - CV{% endblock %}
+{% block styles %}
+  .cv { page-break-after: always; }
+  .cv:last-child { page-break-after: auto; }
+  .head { border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 10px; }
+  .head table td { border: none; padding: 0; vertical-align: top; }
+  .photo { width: 28mm; height: 34mm; object-fit: cover; border: 1px solid #999; }
+  .name { font-size: 18pt; font-weight: bold; color: #1e3a8a; }
+  .muted { color: #555; font-size: 9pt; }
+  h2 { font-size: 12pt; color: #1e3a8a; border-bottom: 1px solid #ccc; margin: 12px 0 4px; padding-bottom: 2px; }
+  .item { margin-bottom: 5px; }
+  .item .title { font-weight: bold; }
+  .text { white-space: pre-line; }
+  .tags span { display: inline-block; border: 1px solid #bbb; border-radius: 3px; padding: 1px 5px; margin: 0 4px 4px 0; font-size: 9pt; }
+  .school { text-align: end; font-size: 8pt; color: #777; margin-top: 14px; }
+{% endblock %}
+{% block content %}
+{% for entry in cvs %}
+{% set s = entry.student %}{% set cv = entry.cv %}
+<div class="cv">
+  <div class="head">
+    <table><tr>
+      <td>
+        <div class="name">{{ s.full_name }}</div>
+        <div class="muted">
+          Admission no. {{ s.admission_no }}{% if s.class_section %} &middot; {{ s.class_section }}{% endif %}
+          {% if s.date_of_birth %} &middot; Born {{ s.date_of_birth }}{% endif %}
+        </div>
+        {% if s.email or s.phone %}<div class="muted">{{ s.email or "" }}{% if s.email and s.phone %} &middot; {% endif %}{{ s.phone or "" }}</div>{% endif %}
+        {% if s.address %}<div class="muted">{{ s.address }}</div>{% endif %}
+        {% if s.guardian %}<div class="muted">Guardian: {{ s.guardian }}{% if s.guardian_phone %} ({{ s.guardian_phone }}){% endif %}</div>{% endif %}
+      </td>
+      {% if s.photo %}<td style="width: 30mm"><img class="photo" src="{{ s.photo }}" alt="" /></td>{% endif %}
+    </tr></table>
+  </div>
+
+  {% for section in entry.sections %}
+    {% if section == "objective" and cv.objective %}
+      <h2>Objective</h2><div class="text">{{ cv.objective }}</div>
+    {% elif section == "education" and cv.education %}
+      <h2>Education</h2>
+      {% for e in cv.education %}<div class="item"><span class="title">{{ e.course }}</span>{% if e.institution %}, {{ e.institution }}{% endif %}{% if e.year %} ({{ e.year }}){% endif %}{% if e.detail %}<div class="text">{{ e.detail }}</div>{% endif %}</div>{% endfor %}
+    {% elif section == "experience" and cv.experience %}
+      <h2>Experience</h2>
+      {% for e in cv.experience %}<div class="item"><span class="title">{{ e.role or "" }}{% if e.role %} &middot; {% endif %}{{ e.organisation }}</span>{% if e.period %} ({{ e.period }}){% endif %}{% if e.location %}, {{ e.location }}{% endif %}{% if e.detail %}<div class="text">{{ e.detail }}</div>{% endif %}</div>{% endfor %}
+    {% elif section == "skills" and cv.skills %}
+      <h2>Skills</h2>
+      {% for e in cv.skills %}<div class="item"><span class="title">{{ e.name }}</span>{% if e.detail %}: {{ e.detail }}{% endif %}</div>{% endfor %}
+    {% elif section == "achievements" and cv.achievements %}
+      <h2>Achievements</h2>
+      {% for e in cv.achievements %}<div class="item"><span class="title">{{ e.title }}</span>{% if e.year %} ({{ e.year }}){% endif %}{% if e.detail %}<div class="text">{{ e.detail }}</div>{% endif %}</div>{% endfor %}
+    {% elif section == "languages" and cv.languages %}
+      <h2>Languages</h2>
+      <div class="tags">{% for e in cv.languages %}<span>{{ e.language }}{% if e.proficiency %} ({{ e.proficiency }}){% endif %}</span>{% endfor %}</div>
+    {% elif section == "hobbies" and cv.hobbies %}
+      <h2>Hobbies</h2>
+      <div class="tags">{% for h in cv.hobbies %}<span>{{ h }}</span>{% endfor %}</div>
+    {% elif section == "references" and cv.references %}
+      <h2>References</h2>
+      {% for e in cv.references %}<div class="item"><span class="title">{{ e.name }}</span>{% if e.relation %}, {{ e.relation }}{% endif %}{% if e.profession %} &middot; {{ e.profession }}{% endif %}{% if e.contact %} &middot; {{ e.contact }}{% endif %}</div>{% endfor %}
+    {% endif %}
+  {% endfor %}
+  <div class="school">{{ school.name }}</div>
+</div>
+{% endfor %}
+{% endblock %}

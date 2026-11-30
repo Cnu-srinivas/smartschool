@@ -1,0 +1,4 @@
+{#- Print footer from System Settings -> Print Header Footer (see print_header.html). -#}
+{% if print_template is defined and print_template and print_template.has_footer %}
+<div class="ss-print-footer" style="margin-top: 8mm; font-size: 9pt; color: #444;">{{ print_template.footer_html | safe }}</div>
+{% endif %}

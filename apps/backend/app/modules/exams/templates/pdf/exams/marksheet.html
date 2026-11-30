@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ report.exam.name }} - {{ school.name }}{% endblock %}
+{% block styles %}
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .brand { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #333; padding-bottom: 8px; }
+  .logo { height: 56px; }
+  .school { font-size: 16pt; font-weight: bold; }
+  .muted { color: #555; font-size: 9pt; }
+  .heading { text-align: center; font-size: 13pt; font-weight: bold; margin-top: 10px; }
+  .subheading { text-align: center; margin-bottom: 6px; }
+  .title { text-align: center; font-size: 12pt; margin: 10px 0; font-weight: bold; }
+  .info td { border: none; padding: 2px 4px; }
+  .summary td { font-weight: bold; }
+  .fail { color: #b00020; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 48px; }
+  .signatures div { border-top: 1px solid #333; min-width: 140px; text-align: center; padding-top: 4px; }
+  .footer { margin-top: 16px; font-size: 9pt; color: #555; }
+{% endblock %}
+{% block content %}
+{% for row in rows %}
+<div class="page">
+  {% include "exams/_header.html" %}
+  <div class="title">{{ report.exam.exam_group_name }} &middot; {{ report.exam.name }} &middot; Marksheet</div>
+  <table class="info">
+    <tr><td>Name: <strong>{{ row.full_name }}</strong></td><td>Admission no: {{ row.admission_no }}</td></tr>
+    <tr><td>Class: {{ report.class_section_label }}</td><td>Roll no: {{ row.roll_no or "-" }}</td></tr>
+  </table>
+  <table>
+    <thead>
+      <tr>
+        <th>Subject</th>
+        {% if not grade_only %}<th class="right">Max</th><th class="right">Pass</th><th class="right">Obtained</th>{% endif %}
+        {% if template.show_grade %}<th>Grade</th>{% endif %}
+        {% if is_gpa %}<th class="right">Credits</th><th class="right">Point</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in row.subjects %}
+      <tr>
+        <td>{{ s.name }}</td>
+        {% if not grade_only %}
+        <td class="right">{{ s.max_marks }}</td>
+        <td class="right">{{ s.pass_marks }}</td>
+        <td class="right {% if s.passed == false %}fail{% endif %}">
+          {% if s.status == "present" %}{{ s.marks }}{% else %}{{ s.status | capitalize }}{% endif %}
+        </td>
+        {% endif %}
+        {% if template.show_grade %}<td>{{ s.grade or "-" }}</td>{% endif %}
+        {% if is_gpa %}<td class="right">{{ s.credit_hours }}</td><td class="right">{{ s.grade_point if s.grade_point is not none else "-" }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <table class="summary" style="margin-top: 8px">
+    <tr>
+      {% if not grade_only %}<td>Total: {{ row.total_obtained }} / {{ row.total_max }}</td>
+      <td>Percentage: {{ row.percentage if row.percentage is not none else "-" }}%</td>{% endif %}
+      {% if template.show_grade %}<td>Grade: {{ row.grade or "-" }}</td>{% endif %}
+      {% if is_gpa %}<td>GPA: {{ row.gpa if row.gpa is not none else "-" }}</td>{% endif %}
+      {% if template.show_division %}<td>Division: {{ row.division or "-" }}</td>{% endif %}
+      {% if template.show_rank %}<td>Rank: {{ row.stored_rank or row.rank or "-" }}</td>{% endif %}
+      <td class="{% if row.status == 'fail' %}fail{% endif %}">Result: {{ row.status | capitalize }}</td>
+    </tr>
+  </table>
+  {% if template.show_teacher_remark and row.teacher_remark %}
+  <p><strong>Remarks:</strong> {{ row.teacher_remark }}</p>
+  {% endif %}
+  <div class="signatures">
+    {% if template.signature_left %}<div>{{ template.signature_left }}</div>{% endif %}
+    {% if template.signature_middle %}<div>{{ template.signature_middle }}</div>{% endif %}
+    {% if template.signature_right %}<div>{{ template.signature_right }}</div>{% endif %}
+  </div>
+  <div class="footer">
+    {% if template.footer_text %}{{ template.footer_text }}<br />{% endif %}
+    Generated {{ generated_at }}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

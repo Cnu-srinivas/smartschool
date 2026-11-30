@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ payment.receipt_no }}{% endblock %}
+{% block styles %}
+  h1 { font-size: 16pt; margin: 0; }
+  .muted { color: #555; font-size: 9pt; }
+  .header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .meta td { border: none; padding: 2px 6px 2px 0; }
+  .total td { font-weight: bold; }
+  .stamp { margin-top: 10px; padding: 6px; border: 2px solid #b00; color: #b00; font-weight: bold; text-align: center; }
+{% endblock %}
+{% block content %}
+  {% include "system_config/print_header.html" %}
+  <div class="header">
+    <div>
+      {% if not (print_template is defined and print_template and print_template.has_header) %}
+      <h1>{{ school.name }}</h1>
+      <div class="muted">{{ school.address }}</div>
+      <div class="muted">{{ school.phone }} {{ school.email }}</div>
+      {% endif %}
+    </div>
+    <div>
+      <strong>FEE RECEIPT</strong><br />
+      No. {{ payment.receipt_no }}<br />
+      <span class="muted">{{ payment.paid_at.strftime("%Y-%m-%d %H:%M") }} UTC</span>
+    </div>
+  </div>
+  <table class="meta">
+    <tr><td>Student</td><td>{{ payment.student_name }} ({{ payment.admission_no }})</td></tr>
+    <tr><td>Class</td><td>{{ payment.class_section_label or "" }}</td></tr>
+    <tr><td>Method</td><td>{{ payment.method.value | replace("_", " ") | title }}{% if payment.reference %} · Ref {{ payment.reference }}{% endif %}</td></tr>
+    {% if payment.provider %}<tr><td>Gateway</td><td>{{ payment.provider }} {{ payment.provider_payment_id }}</td></tr>{% endif %}
+    {% if payment.collected_by_name %}<tr><td>Collected by</td><td>{{ payment.collected_by_name }}</td></tr>{% endif %}
+  </table>
+  <table style="margin-top: 10px;">
+    <thead><tr><th>#</th><th>Description</th><th class="right">Amount ({{ payment.currency }})</th></tr></thead>
+    <tbody>
+      {% for a in payment.allocations %}
+        <tr><td>{{ loop.index }}</td><td>{{ a.description }}</td><td class="right">{{ a.amount }}</td></tr>
+      {% endfor %}
+      {% if payment.unallocated_amount > 0 %}
+        <tr><td></td><td>Unallocated (credit, pending review)</td><td class="right">{{ payment.unallocated_amount }}</td></tr>
+      {% endif %}
+      <tr class="total"><td></td><td>Total</td><td class="right">{{ payment.amount }}</td></tr>
+    </tbody>
+  </table>
+  {% if payment.status.value == "reversed" %}
+    <div class="stamp">REVERSED {{ payment.reversed_at.strftime("%Y-%m-%d") if payment.reversed_at else "" }}: {{ payment.reversal_reason or "" }}</div>
+  {% endif %}
+  {% if payment.note %}<p class="muted">{{ payment.note }}</p>{% endif %}
+  <p class="muted">Printed {{ printed_at.strftime("%Y-%m-%d %H:%M") }} UTC. This is a computer-generated receipt.</p>
+  {% include "system_config/print_footer.html" %}
+{% endblock %}

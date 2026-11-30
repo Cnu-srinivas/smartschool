@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.name }} - Admit cards{% endblock %}
+{% block styles %}
+  .card { border: 2px solid #333; padding: 10px; margin-bottom: 14px; page-break-inside: avoid; }
+  .brand { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+  .logo { height: 44px; }
+  .school { font-size: 14pt; font-weight: bold; }
+  .muted { color: #555; font-size: 9pt; }
+  .heading { text-align: center; font-size: 12pt; font-weight: bold; margin-top: 6px; }
+  .subheading { text-align: center; }
+  .title { text-align: center; font-weight: bold; margin: 6px 0; }
+  .info td { border: none; padding: 1px 4px; }
+  .signatures { display: flex; justify-content: space-between; margin-top: 28px; }
+  .signatures div { border-top: 1px solid #333; min-width: 120px; text-align: center; font-size: 9pt; }
+  .footer { font-size: 8pt; color: #555; margin-top: 6px; }
+{% endblock %}
+{% block content %}
+{% for s in students %}
+<div class="card">
+  {% include "exams/_header.html" %}
+  <div class="title">Admit card &middot; {{ exam.exam_group_name }} &middot; {{ exam.name }}</div>
+  <table class="info">
+    <tr><td>Name: <strong>{{ s.full_name }}</strong></td><td>Admission no: {{ s.admission_no }}</td></tr>
+    <tr>
+      <td>Class: {{ class_section_label }}</td>
+      <td>Roll no: {{ (s.exam_roll_no if use_exam_roll_no else s.roll_no) or "-" }}</td>
+    </tr>
+  </table>
+  <table>
+    <thead><tr><th>Subject</th><th>Date</th><th>Time</th><th>Duration</th><th>Room</th></tr></thead>
+    <tbody>
+      {% for r in schedule %}
+      <tr>
+        <td>{{ r.subject_name }}</td>
+        <td>{{ r.exam_date or "-" }}</td>
+        <td>{{ (r.start_time or "-")[:5] }}</td>
+        <td>{% if r.duration_minutes %}{{ r.duration_minutes }} min{% else %}-{% endif %}</td>
+        <td>{{ r.room or "-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="signatures">
+    {% if template.signature_left %}<div>{{ template.signature_left }}</div>{% endif %}
+    {% if template.signature_middle %}<div>{{ template.signature_middle }}</div>{% endif %}
+    {% if template.signature_right %}<div>{{ template.signature_right }}</div>{% endif %}
+  </div>
+  {% if template.footer_text %}<div class="footer">{{ template.footer_text }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

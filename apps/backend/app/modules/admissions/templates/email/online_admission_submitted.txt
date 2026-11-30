@@ -1,0 +1,7 @@
+Hello,
+
+We have received the admission application for {{ name }}.
+
+Your reference number is: {{ reference_no }}
+
+Keep it safe: you can check the status of the application with this reference number and the applicant's date of birth.

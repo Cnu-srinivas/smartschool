@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ locale | default('en') }}">
+  <head>
+    <meta charset="utf-8" />
+    <title>{% block title %}{{ school.name if school is defined else "Document" }}{% endblock %}</title>
+    <style>
+      @page { size: A4; margin: 16mm; }
+      body { font-family: "DejaVu Sans", sans-serif; font-size: 11pt; color: #111; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: start; }
+      .right { text-align: end; }
+      {% block styles %}{% endblock %}
+    </style>
+  </head>
+  <body>
+    {% block content %}{% endblock %}
+  </body>
+</html>

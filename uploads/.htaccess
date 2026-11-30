@@ -1,0 +1,38 @@
+# uploads/ : serve user files (images, documents) but never execute scripts
+# and never list directory contents (security hardening).
+Options -Indexes -ExecCGI
+
+# Do not hand any of these extensions to a script handler.
+<IfModule mod_mime.c>
+	RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .pht .pl .py .cgi .sh .asp .aspx .jsp .shtml
+	RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .pht .pl .py .cgi .sh .asp .aspx .jsp .shtml
+</IfModule>
+<IfModule mod_php.c>
+	php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+	php_flag engine off
+</IfModule>
+<IfModule mod_php5.c>
+	php_flag engine off
+</IfModule>
+
+# Refuse to serve script / server-side files at all (also catches double
+# extensions such as name.php.jpg handled by AddHandler on some hosts).
+<FilesMatch "(?i)\.(php\d*|phtml|phps|phar|pht|pl|py|cgi|sh|bash|asp|aspx|jsp|shtml|htaccess|htpasswd|ini)(\.|$)">
+	<IfModule authz_core_module>
+		Require all denied
+	</IfModule>
+	<IfModule !authz_core_module>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>
+
+# SVG/HTML uploads can carry script; force them to download instead of rendering.
+<FilesMatch "(?i)\.(svg|svgz|html?|xhtml|xml)$">
+	<IfModule mod_headers.c>
+		Header set Content-Disposition attachment
+		Header set X-Content-Type-Options nosniff
+	</IfModule>
+</FilesMatch>

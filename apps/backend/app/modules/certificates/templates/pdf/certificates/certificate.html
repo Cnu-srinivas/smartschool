@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ school.name }} - Certificates</title>
+    <style>
+      @page { size: {{ page_css }}; margin: 0; }
+      html, body { margin: 0; padding: 0; }
+      body { font-family: "DejaVu Serif", serif; font-size: 12pt; color: #111; }
+      .page {
+        position: relative;
+        width: {{ page_w }}mm;
+        height: {{ page_h }}mm;
+        overflow: hidden;
+        page-break-after: always;
+      }
+      .page:last-child { page-break-after: auto; }
+      .bg { position: absolute; top: 0; left: 0; width: {{ page_w }}mm; height: {{ page_h }}mm; }
+      .frame { position: absolute; top: 16mm; left: 18mm; right: 18mm; bottom: 16mm; }
+      .brand { text-align: center; margin-bottom: 4mm; }
+      .logo { height: 18mm; }
+      .photo {
+        position: absolute; top: 0; right: 0;
+        width: 25mm; height: 30mm; object-fit: cover; border: 1px solid #555;
+      }
+      .header { text-align: center; }
+      .body { margin-top: 8mm; line-height: 1.6; text-align: justify; }
+      .footer { position: absolute; bottom: 14mm; left: 0; right: 0; }
+      .signature { position: absolute; bottom: 14mm; right: 0; text-align: center; min-width: 50mm; }
+      .signature img { max-height: 16mm; max-width: 50mm; }
+      .signature .label { border-top: 1px solid #333; padding-top: 1mm; font-size: 9pt; }
+      .serial { position: absolute; bottom: 0; left: 0; right: 0; font-size: 8pt; color: #444; }
+      .serial .code { float: right; }
+      .revoked {
+        position: absolute; top: 40%; left: 0; right: 0; text-align: center;
+        font-size: 48pt; font-weight: bold; color: rgba(200, 0, 0, 0.35);
+        transform: rotate(-20deg);
+      }
+      table { border-collapse: collapse; }
+      td, th { padding: 2px 4px; }
+    </style>
+  </head>
+  <body>
+    {% for p in pages %}
+    <div class="page">
+      {% if background %}<img class="bg" src="{{ background }}" alt="" />{% endif %}
+      <div class="frame">
+        {% if show_photo and p.photo %}<img class="photo" src="{{ p.photo }}" alt="" />{% endif %}
+        {% if show_logo %}<div class="brand"><img class="logo" src="{{ school.logo }}" alt="" /></div>{% endif %}
+        <div class="header">{{ p.header }}</div>
+        <div class="body">{{ p.body }}</div>
+        <div class="footer">{{ p.footer }}</div>
+        {% if signature or signature_label %}
+        <div class="signature">
+          {% if signature %}<img src="{{ signature }}" alt="" />{% endif %}
+          {% if signature_label %}<div class="label">{{ signature_label }}</div>{% endif %}
+        </div>
+        {% endif %}
+        {% if p.serial_no %}
+        <div class="serial">
+          {{ p.serial_no }}
+          {% if p.verification_code %}<span class="code">Verification code: {{ p.verification_code }}</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% if p.revoked %}<div class="revoked">REVOKED</div>{% endif %}
+    </div>
+    {% endfor %}
+  </body>
+</html>

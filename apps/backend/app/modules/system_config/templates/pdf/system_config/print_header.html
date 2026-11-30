@@ -1,0 +1,9 @@
+{#- Print header from System Settings -> Print Header Footer.
+    Needs `print_template` (app.modules.system_config.print_templates.get_print_template) in the
+    context; renders nothing when it is missing or empty. The HTML is sanitised on save. -#}
+{% if print_template is defined and print_template and print_template.has_header %}
+<div class="ss-print-header" style="margin-bottom: 8mm;">
+  {% if print_template.header_image %}<img src="{{ print_template.header_image }}" alt="" style="display: block; max-width: 100%; max-height: 40mm; margin: 0 auto 3mm;" />{% endif %}
+  {% if print_template.header_html %}<div class="ss-print-header-html">{{ print_template.header_html | safe }}</div>{% endif %}
+</div>
+{% endif %}

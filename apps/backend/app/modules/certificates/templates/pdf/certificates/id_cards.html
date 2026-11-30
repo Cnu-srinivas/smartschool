@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ school.name }} - ID cards</title>
+    <style>
+      @page { size: A4 portrait; margin: 10mm; }
+      body { margin: 0; font-family: "DejaVu Sans", sans-serif; font-size: 7pt; color: {{ template.text_color }}; }
+      .sheet { page-break-after: always; }
+      .sheet:last-child { page-break-after: auto; }
+      table.grid { border-collapse: separate; border-spacing: 3mm; margin: -3mm; }
+      table.grid td.slot { padding: 0; vertical-align: top; }
+      .card {
+        position: relative; overflow: hidden; box-sizing: border-box;
+        border: 0.3mm solid #999; border-radius: 2mm;
+        background-color: {{ template.background_color }};
+      }
+      .horizontal .card { width: 85.6mm; height: 54mm; }
+      .vertical .card { width: 54mm; height: 85.6mm; }
+      .bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+      .inner { position: relative; }
+      .head { background-color: {{ template.header_color }}; color: #fff; padding: 1.5mm 2mm; }
+      .head table { border-collapse: collapse; width: 100%; }
+      .head td { padding: 0; vertical-align: middle; }
+      .logo { height: 8mm; max-width: 12mm; }
+      .school { font-weight: bold; font-size: 8pt; }
+      .address { font-size: 5.5pt; }
+      .title { text-align: center; font-weight: bold; font-size: 7.5pt; margin: 1mm 0; text-transform: uppercase; }
+      .main { border-collapse: collapse; width: 100%; }
+      .main td { vertical-align: top; padding: 0 2mm; }
+      .photo { width: 18mm; height: 22mm; object-fit: cover; border: 0.3mm solid #666; }
+      .vertical .photo-wrap { text-align: center; }
+      .name { font-weight: bold; font-size: 8.5pt; margin-bottom: 0.8mm; }
+      .vertical .name { text-align: center; }
+      .rows { border-collapse: collapse; }
+      .rows td { padding: 0.2mm 1mm 0.2mm 0; font-size: 6.5pt; }
+      .rows td.k { font-weight: bold; white-space: nowrap; }
+      .foot { position: absolute; left: 2mm; right: 2mm; bottom: 1.5mm; }
+      .foot table { border-collapse: collapse; width: 100%; }
+      .foot td { padding: 0; vertical-align: bottom; font-size: 5.5pt; }
+      .barcode svg { width: 32mm; height: 7mm; }
+      .sign { text-align: right; }
+      .sign img { max-height: 6mm; max-width: 20mm; }
+      .sign .label { border-top: 0.2mm solid {{ template.text_color }}; }
+    </style>
+  </head>
+  <body>
+    {% set cols = 2 if template.layout == "horizontal" else 3 %}
+    {% for cards in pages %}
+    <div class="sheet {{ template.layout }}">
+      <table class="grid">
+        {% for row in cards | batch(cols) %}
+        <tr>
+          {% for c in row %}
+          <td class="slot">
+            <div class="card">
+              {% if background %}<img class="bg" src="{{ background }}" alt="" />{% endif %}
+              <div class="inner">
+                <div class="head">
+                  <table><tr>
+                    {% if template.show_logo and school.logo %}<td style="width: 13mm"><img class="logo" src="{{ school.logo }}" alt="" /></td>{% endif %}
+                    <td>
+                      <div class="school">{{ school.name }}</div>
+                      {% if school.address %}<div class="address">{{ school.address }}</div>{% endif %}
+                    </td>
+                  </tr></table>
+                </div>
+                <div class="title">{{ template.title }}</div>
+                {% if template.layout == "horizontal" %}
+                <table class="main"><tr>
+                  {% if template.show_photo %}
+                  <td style="width: 20mm">{% if c.photo %}<img class="photo" src="{{ c.photo }}" alt="" />{% else %}<div class="photo"></div>{% endif %}</td>
+                  {% endif %}
+                  <td>
+                    <div class="name">{{ c.name }}</div>
+                    <table class="rows">
+                      {% for r in c.rows %}<tr><td class="k">{{ r.label }}</td><td>{{ r.value }}</td></tr>{% endfor %}
+                    </table>
+                  </td>
+                </tr></table>
+                {% else %}
+                {% if template.show_photo %}
+                <div class="photo-wrap">{% if c.photo %}<img class="photo" src="{{ c.photo }}" alt="" />{% else %}<div class="photo" style="display: inline-block"></div>{% endif %}</div>
+                {% endif %}
+                <div class="name">{{ c.name }}</div>
+                <table class="main"><tr><td>
+                  <table class="rows">
+                    {% for r in c.rows %}<tr><td class="k">{{ r.label }}</td><td>{{ r.value }}</td></tr>{% endfor %}
+                  </table>
+                </td></tr></table>
+                {% endif %}
+              </div>
+              <div class="foot">
+                <table><tr>
+                  <td>
+                    {% if c.barcode %}<div class="barcode">{{ c.barcode }}</div>{% endif %}
+                    {% if template.valid_until %}<div>Valid until {{ template.valid_until }}</div>{% endif %}
+                  </td>
+                  {% if signature or template.signature_label %}
+                  <td class="sign">
+                    {% if signature %}<img src="{{ signature }}" alt="" />{% endif %}
+                    {% if template.signature_label %}<div class="label">{{ template.signature_label }}</div>{% endif %}
+                  </td>
+                  {% endif %}
+                </tr></table>
+              </div>
+            </div>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% endfor %}
+  </body>
+</html>

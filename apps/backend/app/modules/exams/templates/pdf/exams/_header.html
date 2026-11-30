@@ -1,0 +1,12 @@
+<div class="brand">
+  {% if template.show_logo and school.logo %}<img class="logo" src="{{ school.logo }}" alt="" />{% endif %}
+  <div class="brand-text">
+    <div class="school">{{ school.name }}</div>
+    {% if school.address %}<div class="muted">{{ school.address }}</div>{% endif %}
+    <div class="muted">
+      {% if school.phone %}{{ school.phone }}{% endif %}{% if school.phone and school.email %} &middot; {% endif %}{% if school.email %}{{ school.email }}{% endif %}
+    </div>
+  </div>
+</div>
+{% if template.heading %}<div class="heading">{{ template.heading }}</div>{% endif %}
+{% if template.subheading %}<div class="subheading">{{ template.subheading }}</div>{% endif %}
